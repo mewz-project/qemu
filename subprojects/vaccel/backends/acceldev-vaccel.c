@@ -198,6 +198,7 @@ static int do_operation(
         req_outargs = g_new0(struct vaccel_arg, info->op.out_nr);
         for (int i = 0; i < info->op.out_nr; i++) {
             req_outargs[i].buf = out_args[i].buf;
+            req_outargs[i].type = out_args[i].buf_type;
             req_outargs[i].size = out_args[i].len;
         }
     }
@@ -206,6 +207,7 @@ static int do_operation(
         req_inargs = g_new0(struct vaccel_arg, info->op.in_nr);
         for (int i = 0; i < info->op.in_nr; i++) {
             req_inargs[i].buf = in_args[i].buf;
+            req_inargs[i].type = in_args[i].buf_type;
             req_inargs[i].size = in_args[i].len;
         }
     }

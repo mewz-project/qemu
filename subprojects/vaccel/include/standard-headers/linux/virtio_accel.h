@@ -4,6 +4,8 @@
 #include "standard-headers/linux/types.h"
 #include "standard-headers/linux/virtio_types.h"
 
+#include "../../system/acceldev.h"
+
 #define VIRTIO_ID_ACCEL 21
 
 #define VIRTIO_ACCEL_S_HW_READY  (1 << 0)
@@ -15,6 +17,8 @@
 #define VIRTIO_ACCEL_NOTSUPP   3
 #define VIRTIO_ACCEL_INVSESS   4 /* Invalid session id */
 
+// memo: virtio_accel_arg is merged into AccelDevBackendArg
+/*
 struct virtio_accel_arg {
     uint32_t len;
     unsigned char *buf;
@@ -23,12 +27,13 @@ struct virtio_accel_arg {
     uint32_t usr_npages;
     unsigned char padding[5];
 };
+*/
 
 struct virtio_accel_op {
     uint32_t in_nr;
     uint32_t out_nr;
-    struct virtio_accel_arg *in;
-    struct virtio_accel_arg *out;
+    struct AccelDevBackendArg *in;
+    struct AccelDevBackendArg *out;
 };
 
 struct virtio_accel_hdr {

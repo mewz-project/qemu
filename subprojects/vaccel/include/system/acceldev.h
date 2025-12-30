@@ -18,8 +18,9 @@ typedef struct AccelDevBackendClient AccelDevBackendClient;
 typedef struct AccelDevBackend AccelDevBackend;
 
 typedef struct AccelDevBackendArg {
-    uint8_t *buf;
     uint32_t len;
+    uint32_t buf_type;
+    uint8_t *buf;
 } AccelDevBackendArg;
 
 typedef struct AccelDevBackendInfo {

@@ -165,6 +165,30 @@ virtio_accel_vaccel_do_op(VirtIOAccelReq *req)
     ret = acceldev_backend_operation(vaccel->runtime, &info, queue_index,
                                      &local_err);
 
+    printf("before cast:\n");
+    for (int i = 0; i < h->op.in_nr; i++) {
+        printf("  info.op.in[%d].len = %u\n", i, h->op.in[i].len);
+    }
+    for (int i = 0; i < h->op.out_nr; i++) {
+        printf("  info.op.out[%d].len = %u\n", i, h->op.out[i].len);
+    }
+
+    printf("after cast:\n");
+    for (int i = 0; i < h->op.in_nr; i++) {
+        printf("  info.op.in[%d].len = %u\n", i, info.op.in[i].len);
+        for (int j = 0; j < info.op.in[i].len; j++) {
+            printf("    %02x ", info.op.in[i].buf[j]);
+        }
+        printf("\n");
+    }
+    for (int i = 0; i < h->op.out_nr; i++) {
+        printf("  info.op.out[%d].len = %u\n", i, info.op.out[i].len);
+        for (int j = 0; j < info.op.out[i].len; j++) {
+            printf(" %02x", info.op.out[i].buf[j]);
+        }
+        printf("\n");
+    }
+
     if (ret >= 0) {
         for (int i = 0; i < h->op.in_nr; i++) {
             r = iov_from_buf(req->in_iov, req->in_niov, 0, info.op.in[i].buf,
@@ -260,6 +284,9 @@ virtio_accel_handle_req_header_data(VirtIOAccelReq *req)
             for (i = 0; i < h->op.out_nr; i++) {
                 gop_arg[i].len = h->op.out[i].len;
                 gop_arg[i].buf = g_malloc0(h->op.out[i].len);
+                gop_arg[i].buf_type = h->op.out[i].buf_type;
+                printf("out[%d] len=%u, buf_type=%u\n", i,
+                       h->op.out[i].len, h->op.out[i].buf_type);
                 r = iov_to_buf(req->out_iov, req->out_niov, 0, gop_arg[i].buf,
                                 h->op.out[i].len);
                 if (unlikely(r !=  h->op.out[i].len)) {
@@ -269,7 +296,7 @@ virtio_accel_handle_req_header_data(VirtIOAccelReq *req)
                 iov_discard_front(&req->out_iov, &req->out_niov,
                                 h->op.out[i].len);
             }
-            h->op.out = (struct virtio_accel_arg *)gop_arg;
+            h->op.out = gop_arg;
         }
         if (h->op.in_nr > 0) {
             gop_arg = g_new0(AccelDevBackendArg, h->op.in_nr);
@@ -277,6 +304,7 @@ virtio_accel_handle_req_header_data(VirtIOAccelReq *req)
             for (i = 0; i < h->op.in_nr; i++) {
                 gop_arg[i].len = h->op.in[i].len;
                 gop_arg[i].buf = g_malloc0(h->op.in[i].len);
+                printf("in[%d] len=%u\n", i, h->op.in[i].len);
                 r = iov_to_buf(req->in_iov, req->in_niov, offset, gop_arg[i].buf,
                                 h->op.in[i].len);
                 if (unlikely(r !=  h->op.in[i].len)) {
@@ -286,7 +314,7 @@ virtio_accel_handle_req_header_data(VirtIOAccelReq *req)
                 // don't discard these yet, we need to write them first
                 offset += h->op.in[i].len;
             }
-            h->op.in = (struct virtio_accel_arg *)gop_arg;
+            h->op.in = gop_arg;
         }
         break;
     case VIRTIO_ACCEL_DESTROY_SESSION:
